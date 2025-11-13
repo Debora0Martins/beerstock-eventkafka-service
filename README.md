@@ -1,0 +1,1 @@
+"# beerstock-eventkafka-service"  
