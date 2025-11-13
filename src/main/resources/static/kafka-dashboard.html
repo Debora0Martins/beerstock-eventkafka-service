@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>📊 Dashboard Kafka - BeerStock</title>
+    <style>
+        body {
+          font-family: "Segoe UI", sans-serif;
+          background: linear-gradient(120deg, #0d1117, #161b22);
+          color: #f5f5f5;
+          height: 100vh;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+
+        h1 {
+          color: #4ea8de;
+        }
+
+        #messages {
+          width: 80%;
+          max-width: 700px;
+          background: #1f2937;
+          border-radius: 10px;
+          padding: 20px;
+          overflow-y: auto;
+          max-height: 400px;
+          box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .msg {
+          border-bottom: 1px solid #374151;
+          padding: 10px;
+          margin: 5px 0;
+        }
+
+        .msg time {
+          font-size: 12px;
+          color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+<h1>📦 Kafka Dashboard - BeerStock</h1>
+<div id="messages">
+    <p>Esperando mensagens do Kafka...</p>
+</div>
+
+<script>
+    async function carregarMensagens() {
+      const response = await fetch('/api/kafka/messages');
+      const data = await response.json();
+      const container = document.getElementById('messages');
+      container.innerHTML = '';
+
+      if (data.length === 0) {
+        container.innerHTML = '<p>Nenhuma mensagem recebida ainda...</p>';
+        return;
+      }
+
+      data.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = 'msg';
+        div.innerHTML = `<strong>${msg.content}</strong><br><time>${msg.timestamp}</time>`;
+        container.appendChild(div);
+      });
+    }
+
+    // Atualiza a cada 5 segundos
+    setInterval(carregarMensagens, 5000);
+    carregarMensagens();
+</script>
+</body>
+</html>

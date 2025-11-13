@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Estoque</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .low-loja {
+            background-color: rgba(255, 165, 0, 0.2);
+        }
+
+        .low-deposito {
+            background-color: rgba(255, 0, 0, 0.2);
+        }
+
+        .refresh-btn {
+            background-color: #1abc9c;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .refresh-btn:hover {
+            background-color: #16a085;
+        }
+    </style>
+</head>
+<body>
+
+<header>📊 Dashboard de Estoque</header>
+
+<div class="container">
+    <h2>🔔 Produtos com Estoque Baixo</h2>
+    <button class="refresh-btn" onclick="loadAlerts()">Atualizar</button>
+
+    <table id="alertsTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Produto</th>
+            <th>Quantidade</th>
+            <th>Local</th>
+            <th>Alerta</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr><td colspan="5">Carregando...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    async function loadAlerts() {
+        const tableBody = document.querySelector("#alertsTable tbody");
+        tableBody.innerHTML = "<tr><td colspan='5'>Carregando...</td></tr>";
+
+        try {
+            const response = await fetch("/api/stock/alerts");
+            const data = await response.json();
+
+            if (data.length === 0) {
+                tableBody.innerHTML = "<tr><td colspan='5'>✅ Nenhum alerta. Tudo está normal!</td></tr>";
+                return;
+            }
+
+            tableBody.innerHTML = "";
+            data.forEach(stock => {
+                const row = document.createElement("tr");
+                const alerta = stock.location.toLowerCase() === "loja"
+                    ? "⚠️ Loja abaixo do limite"
+                    : "🚨 Depósito abaixo do limite";
+
+                row.innerHTML = `
+                    <td>${stock.id}</td>
+                    <td>${stock.productName}</td>
+                    <td>${stock.quantity}</td>
+                    <td>${stock.location}</td>
+                    <td>${alerta}</td>
+                `;
+
+                if (stock.location.toLowerCase() === "loja")
+                    row.classList.add("low-loja");
+                else
+                    row.classList.add("low-deposito");
+
+                tableBody.appendChild(row);
+            });
+        } catch (error) {
+            console.error("Erro ao carregar alertas:", error);
+            tableBody.innerHTML = "<tr><td colspan='5'>Erro ao carregar alertas.</td></tr>";
+        }
+    }
+
+    loadAlerts();
+</script>
+
+</body>
+</html>

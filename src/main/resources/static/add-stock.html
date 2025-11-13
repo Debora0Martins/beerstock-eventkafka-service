@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Adicionar Produto no Estoque</title>
+    <style>
+        body {
+          font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+          background: linear-gradient(135deg, #4e73df, #1cc88a);
+          height: 100vh;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin: 0;
+        }
+
+        .container {
+          background-color: #fff;
+          border-radius: 12px;
+          padding: 40px;
+          width: 400px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+          text-align: center;
+          color: #4e73df;
+          margin-bottom: 25px;
+        }
+
+        label {
+          display: block;
+          margin-bottom: 5px;
+          color: #333;
+          font-weight: 600;
+        }
+
+        input, select, button {
+          width: 100%;
+          padding: 10px;
+          margin-bottom: 20px;
+          border-radius: 6px;
+          border: 1px solid #ccc;
+          font-size: 16px;
+        }
+
+        input:focus, select:focus {
+          border-color: #4e73df;
+          outline: none;
+          box-shadow: 0 0 4px #4e73df;
+        }
+
+        button {
+          background-color: #4e73df;
+          color: white;
+          border: none;
+          font-weight: bold;
+          cursor: pointer;
+          transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+          background-color: #375ac4;
+        }
+
+        .success-message {
+          text-align: center;
+          color: #1cc88a;
+          font-weight: bold;
+          display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Adicionar Produto</h1>
+
+    <label for="productName">Produto:</label>
+    <input id="productName" type="text" placeholder="Ex: Coca-Cola 2L" required />
+
+    <label for="quantity">Quantidade:</label>
+    <input id="quantity" type="number" min="1" placeholder="Ex: 100" required />
+
+    <label for="location">Local:</label>
+    <select id="location">
+        <option value="loja">Loja</option>
+        <option value="deposito">Depósito</option>
+    </select>
+
+    <button onclick="addStock()">Salvar</button>
+
+    <p id="successMessage" class="success-message">✅ Produto adicionado com sucesso!</p>
+</div>
+
+<script>
+    async function addStock() {
+      const productName = document.getElementById('productName').value;
+      const quantity = document.getElementById('quantity').value;
+      const location = document.getElementById('location').value;
+
+      const data = { productName, quantity: parseInt(quantity), location };
+
+      const response = await fetch('http://localhost:8081/api/stock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (response.ok) {
+        document.getElementById('successMessage').style.display = 'block';
+        setTimeout(() => {
+          document.getElementById('successMessage').style.display = 'none';
+          document.getElementById('productName').value = '';
+          document.getElementById('quantity').value = '';
+          document.getElementById('location').value = 'loja';
+        }, 2000);
+      }
+    }
+</script>
+</body>
+</html>
